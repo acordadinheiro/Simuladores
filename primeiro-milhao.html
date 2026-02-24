@@ -1,0 +1,345 @@
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Primeiro Milhão - Acorda, Dinheiro</title>
+      <link rel="stylesheet" href="./acorda.css" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+      <div class="ad-container">
+        <section class="ad-hero">
+          <h1>🎯 Primeiro Milhão</h1>
+          <p>Simule quanto tempo falta para bater sua meta ou descubra o aporte mensal necessário, com gráfico e tabela profissional.</p>
+        </section>
+
+        <section class="ad-page">
+          <aside class="ad-card ad-form">
+
+<h2>Rumo ao primeiro milhão</h2>
+<div class="ad-field">
+  <label for="objetivo">Meta financeira</label>
+  <input class="ad-input" id="objetivo" type="text" value="R$ 1.000.000,00" />
+</div>
+<div class="ad-field">
+  <label for="valorAtual">Quanto você já tem investido?</label>
+  <input class="ad-input" id="valorAtual" type="text" value="R$ 5.000,00" />
+</div>
+<div class="ad-field">
+  <label for="taxa">Taxa de juros</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="taxa" type="number" step="0.01" value="1" />
+    <select class="ad-select" id="tipoJuros">
+      <option value="mensal">ao mês</option>
+      <option value="anual">ao ano</option>
+    </select>
+  </div>
+</div>
+<div class="ad-field">
+  <label for="aporte">Aporte mensal</label>
+  <input class="ad-input" id="aporte" type="text" value="R$ 500,00" />
+</div>
+<div class="ad-field">
+  <label>Modo de cálculo</label>
+  <div class="ad-inline-radios">
+    <label class="ad-radio"><input type="radio" name="modoMilhao" value="tempo" checked onchange="atualizarModo()" /> Calcular tempo</label>
+    <label class="ad-radio"><input type="radio" name="modoMilhao" value="aporte" onchange="atualizarModo()" /> Calcular aporte</label>
+  </div>
+</div>
+<div class="ad-field" id="grupoPrazoAlvo" style="display:none;">
+  <label for="prazoAlvo">Prazo alvo (meses) para atingir a meta</label>
+  <input class="ad-input" id="prazoAlvo" type="number" min="1" value="120" />
+  <small>Usado no modo “Calcular aporte”.</small>
+</div>
+<div class="ad-actions">
+  <button class="ad-btn ad-btn-primary" type="button" onclick="simular()">Simular</button>
+  <button class="ad-btn ad-btn-secondary" type="button" onclick="limpar()">Nova simulação</button>
+</div>
+<div class="ad-actions" style="margin-top:10px;">
+  <a class="ad-btn ad-btn-ghost" href="index.html">Voltar</a>
+  <button class="ad-btn ad-btn-ghost" type="button" onclick="exportarCSV()">Exportar CSV</button>
+</div>
+<div class="ad-divider"></div>
+<div class="ad-note">Visual profissional com gráfico de evolução e tabela de marcos para você apresentar metas de forma clara.</div>
+
+          </aside>
+
+          <main class="ad-content">
+
+<section class="ad-kpis">
+  <div class="ad-kpi ad-highlight">
+    <div class="ad-kpi-title">Meta</div>
+    <div class="ad-kpi-value" id="kpiMetaMilhao">—</div>
+    <div class="ad-kpi-sub">objetivo definido</div>
+  </div>
+  <div class="ad-kpi">
+    <div class="ad-kpi-title">Tempo estimado</div>
+    <div class="ad-kpi-value" id="kpiTempoMilhao">—</div>
+    <div class="ad-kpi-sub">modo tempo</div>
+  </div>
+  <div class="ad-kpi">
+    <div class="ad-kpi-title">Aporte necessário</div>
+    <div class="ad-kpi-value" id="kpiAporteNecessario">—</div>
+    <div class="ad-kpi-sub">modo aporte</div>
+  </div>
+  <div class="ad-kpi">
+    <div class="ad-kpi-title">Valor final projetado</div>
+    <div class="ad-kpi-value" id="kpiValorFinalMilhao">—</div>
+    <div class="ad-kpi-sub">último ponto simulado</div>
+  </div>
+</section>
+
+<section class="ad-result-grid">
+  <article class="ad-card ad-panel">
+    <div class="ad-table-head">
+      <h3>Evolução rumo à meta</h3>
+      <div class="ad-badges">
+        <span class="ad-badge" id="badgeModoMilhao">—</span>
+        <span class="ad-badge" id="badgeTaxaMilhao">—</span>
+      </div>
+    </div>
+    <div class="ad-chart-box"><canvas id="chartMilhao"></canvas></div>
+  </article>
+  <article class="ad-card ad-panel">
+    <h3>Análise da meta</h3>
+    <div id="textoAnaliseMilhao" class="ad-note">Faça uma simulação para ver a análise.</div>
+    <div class="ad-divider"></div>
+    <div class="ad-panel-grid">
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Total aportado</div><div class="ad-kpi-value" id="resAportadoMilhao">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Juros acumulados</div><div class="ad-kpi-value" id="resJurosMilhao">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Meses simulados</div><div class="ad-kpi-value" id="resMesesMilhao">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Percentual da meta</div><div class="ad-kpi-value" id="resPctMetaMilhao">—</div></div>
+    </div>
+  </article>
+</section>
+
+<section class="ad-card ad-table-card">
+  <div class="ad-table-head">
+    <h3>Tabela de evolução (mensal / marcos anuais)</h3>
+    <div class="ad-table-tools">
+      <button class="ad-btn ad-btn-secondary" type="button" onclick="alternarTabela()">Mostrar marcos anuais</button>
+    </div>
+  </div>
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th class="ad-right">Saldo final</th>
+          <th class="ad-right">Aportes acumulados</th>
+          <th class="ad-right">Juros acumulados</th>
+          <th class="ad-right">% da meta</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyMilhao">
+        <tr><td colspan="5" class="ad-muted">Preencha os campos e simule.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+          </main>
+        </section>
+
+        <div class="ad-footer">
+          Simulador educacional • Acorda, Dinheiro • Resultados estimados e sem garantia de rentabilidade futura.
+        </div>
+      </div>
+
+      <script src="./acorda.js"></script>
+      <script>
+
+let chartMilhao = null;
+let linhasMilhao = [];
+let modoTabelaMilhaoAnual = false;
+let ultimaSaidaMilhao = null;
+
+function modoAtual(){
+  return document.querySelector('input[name="modoMilhao"]:checked')?.value || 'tempo';
+}
+function atualizarModo(){
+  const ehAporte = modoAtual() === 'aporte';
+  AD.byId('grupoPrazoAlvo').style.display = ehAporte ? 'block' : 'none';
+}
+function lerDados(){
+  const objetivo = AD.parseBRL(AD.byId('objetivo').value) || 1000000;
+  const valorAtual = AD.parseBRL(AD.byId('valorAtual').value);
+  const taxaMensal = AD.monthlyRateFromPercent(Number(AD.byId('taxa').value), AD.byId('tipoJuros').value);
+  const aporte = AD.parseBRL(AD.byId('aporte').value);
+  const prazoAlvo = Math.max(1, Number(AD.byId('prazoAlvo').value) || 120);
+  return { objetivo, valorAtual, taxaMensal, aporte, prazoAlvo, modo: modoAtual() };
+}
+
+function simulaComAporte({objetivo, valorAtual, taxaMensal, aporte, limiteMeses=2400}){
+  let saldo = valorAtual;
+  let aportesAcum = valorAtual;
+  const linhas = [];
+  for (let mes = 1; mes <= limiteMeses; mes++){
+    saldo = saldo * (1 + taxaMensal) + aporte;
+    aportesAcum += aporte;
+    const jurosAcum = saldo - aportesAcum;
+    linhas.push({
+      mes,
+      saldoFinal: saldo,
+      aportesAcum,
+      jurosAcum,
+      pctMeta: objetivo > 0 ? (saldo / objetivo) * 100 : 0
+    });
+    if (saldo >= objetivo) break;
+  }
+  return linhas;
+}
+
+function calcularAporteNecessario({objetivo, valorAtual, taxaMensal, prazoAlvo}){
+  if (prazoAlvo <= 0) return 0;
+  const fvInicial = valorAtual * Math.pow(1 + taxaMensal, prazoAlvo);
+  const restante = objetivo - fvInicial;
+  if (restante <= 0) return 0;
+  if (Math.abs(taxaMensal) < 1e-12) return restante / prazoAlvo;
+  const fator = (Math.pow(1 + taxaMensal, prazoAlvo) - 1) / taxaMensal;
+  return restante / fator;
+}
+
+function preencher(output, dados){
+  const last = output.linhas[output.linhas.length - 1] || { saldoFinal: dados.valorAtual, aportesAcum: dados.valorAtual, jurosAcum: 0, pctMeta: dados.valorAtual / dados.objetivo * 100, mes: 0 };
+  AD.byId('kpiMetaMilhao').textContent = AD.fmtBRL(dados.objetivo);
+  AD.byId('kpiTempoMilhao').textContent = output.tempoTexto || '—';
+  AD.byId('kpiAporteNecessario').textContent = output.aporteNecessario != null ? AD.fmtBRL(output.aporteNecessario) : '—';
+  AD.byId('kpiValorFinalMilhao').textContent = AD.fmtBRL(last.saldoFinal);
+
+  AD.byId('resAportadoMilhao').textContent = AD.fmtBRL(last.aportesAcum);
+  AD.byId('resJurosMilhao').textContent = AD.fmtBRL(last.jurosAcum);
+  AD.byId('resMesesMilhao').textContent = `${last.mes || 0}`;
+  AD.byId('resPctMetaMilhao').textContent = AD.fmtPct(last.pctMeta || 0);
+
+  AD.byId('badgeModoMilhao').textContent = dados.modo === 'tempo' ? 'Modo: calcular tempo' : 'Modo: calcular aporte';
+  AD.byId('badgeTaxaMilhao').textContent = `Taxa ${AD.fmtPct(dados.taxaMensal*100)} a.m.`;
+
+  AD.byId('textoAnaliseMilhao').innerHTML = output.analiseHtml;
+}
+
+function renderGrafico(dados){
+  chartMilhao = AD.destroyChart(chartMilhao);
+  const labels = ['Início', ...linhasMilhao.map(r => `M${r.mes}`)];
+  const saldos = [dados.valorAtual, ...linhasMilhao.map(r => r.saldoFinal)];
+  const metaLinha = labels.map(() => dados.objetivo);
+
+  chartMilhao = new Chart(AD.byId('chartMilhao'), {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'Patrimônio', data:saldos, borderWidth:2, tension:.25 },
+      { label:'Meta', data:metaLinha, borderWidth:2, borderDash:[6,4], pointRadius:0 }
+    ]},
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ tooltip: AD.chartMoneyTooltip(), legend:{ position:'bottom' } },
+      interaction:{ mode:'index', intersect:false },
+      scales:{ y:{ ticks:{ callback: AD.moneyTick } } }
+    }
+  });
+}
+
+function tabelaRows(){
+  return modoTabelaMilhaoAnual ? AD.toSnapshotsMonthly(linhasMilhao, 12) : linhasMilhao;
+}
+function renderTabela(){
+  const tbody = AD.byId('tbodyMilhao');
+  const rows = tabelaRows();
+  if (!rows.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="ad-muted">Sem dados.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.mes}</td>
+      <td class="ad-right"><strong>${AD.fmtBRL(r.saldoFinal)}</strong></td>
+      <td class="ad-right">${AD.fmtBRL(r.aportesAcum)}</td>
+      <td class="ad-right">${AD.fmtBRL(r.jurosAcum)}</td>
+      <td class="ad-right">${AD.fmtPct(r.pctMeta)}</td>
+    </tr>
+  `).join('');
+}
+function alternarTabela(){
+  modoTabelaMilhaoAnual = !modoTabelaMilhaoAnual;
+  const btn = document.querySelector('button[onclick="alternarTabela()"]');
+  if (btn) btn.textContent = modoTabelaMilhaoAnual ? 'Mostrar mensal completo' : 'Mostrar marcos anuais';
+  renderTabela();
+}
+
+function simular(){
+  const d = lerDados();
+  let output = { linhas: [], aporteNecessario:null, tempoTexto:null, analiseHtml:'' };
+
+  if (d.modo === 'tempo'){
+    linhasMilhao = simulaComAporte({ ...d, aporte: d.aporte });
+    const last = linhasMilhao[linhasMilhao.length - 1];
+    const atingiu = last && last.saldoFinal >= d.objetivo;
+    output.linhas = linhasMilhao;
+    if (atingiu){
+      const anos = Math.floor(last.mes / 12);
+      const mesesRest = last.mes % 12;
+      output.tempoTexto = `${last.mes} meses`;
+      output.analiseHtml = `
+        Com aporte de <strong>${AD.fmtBRL(d.aporte)}</strong>, você atinge a meta em aproximadamente 
+        <strong>${last.mes} meses</strong> (${anos} anos e ${mesesRest} meses).
+      `;
+    } else {
+      output.tempoTexto = 'Não atingiu';
+      output.analiseHtml = `A meta não foi atingida dentro do limite de simulação. Ajuste aporte, taxa ou prazo.`;
+    }
+    output.aporteNecessario = null;
+  } else {
+    const aporteNec = calcularAporteNecessario(d);
+    linhasMilhao = simulaComAporte({ ...d, aporte: aporteNec, limiteMeses: d.prazoAlvo });
+    const last = linhasMilhao[linhasMilhao.length - 1];
+    output.linhas = linhasMilhao;
+    output.aporteNecessario = aporteNec;
+    output.tempoTexto = `${d.prazoAlvo} meses`;
+    output.analiseHtml = `
+      Para atingir <strong>${AD.fmtBRL(d.objetivo)}</strong> em <strong>${d.prazoAlvo} meses</strong>, 
+      o aporte mensal estimado é de <strong>${AD.fmtBRL(aporteNec)}</strong>.
+      <br><br>
+      <span class="ad-muted">O gráfico foi projetado com esse aporte calculado.</span>
+    `;
+  }
+
+  ultimaSaidaMilhao = { dados:d, output };
+  preencher(output, d);
+  renderGrafico(d);
+  renderTabela();
+}
+
+function exportarCSV(){
+  if (!linhasMilhao.length){ alert('Faça uma simulação antes de exportar.'); return; }
+  const rows = tabelaRows();
+  AD.downloadCSV('primeiro-milhao.csv', [
+    ['Mes','Saldo Final','Aportes Acumulados','Juros Acumulados','Pct Meta'],
+    ...rows.map(r => [r.mes, r.saldoFinal.toFixed(2), r.aportesAcum.toFixed(2), r.jurosAcum.toFixed(2), r.pctMeta.toFixed(4)])
+  ]);
+}
+
+function limpar(){
+  AD.byId('objetivo').value = 'R$ 1.000.000,00';
+  AD.byId('valorAtual').value = 'R$ 0,00';
+  AD.byId('aporte').value = 'R$ 0,00';
+  AD.byId('taxa').value = '';
+  AD.byId('prazoAlvo').value = '120';
+  document.querySelector('input[name="modoMilhao"][value="tempo"]').checked = true;
+  atualizarModo();
+  linhasMilhao = [];
+  renderTabela();
+  chartMilhao = AD.destroyChart(chartMilhao);
+  ['kpiMetaMilhao','kpiTempoMilhao','kpiAporteNecessario','kpiValorFinalMilhao','resAportadoMilhao','resJurosMilhao','resMesesMilhao','resPctMetaMilhao'].forEach(id => AD.byId(id).textContent = '—');
+  AD.byId('badgeModoMilhao').textContent = '—';
+  AD.byId('badgeTaxaMilhao').textContent = '—';
+  AD.byId('textoAnaliseMilhao').textContent = 'Faça uma simulação para ver a análise.';
+}
+
+AD.bindCurrencyInputs(['objetivo','valorAtual','aporte']);
+atualizarModo();
+simular();
+
+      </script>
+    </body>
+    </html>

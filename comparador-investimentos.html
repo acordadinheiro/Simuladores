@@ -1,0 +1,314 @@
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Comparador de Investimentos - Acorda, Dinheiro</title>
+      <link rel="stylesheet" href="./acorda.css" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+      <div class="ad-container">
+        <section class="ad-hero">
+          <h1>⚖️ Comparador de Investimentos</h1>
+          <p>Compare poupança e outro investimento com gráficos, análise automática e tabela mensal para explicar os resultados com clareza.</p>
+        </section>
+
+        <section class="ad-page">
+          <aside class="ad-card ad-form">
+
+<h2>Compare investimentos</h2>
+<div class="ad-field">
+  <label for="valorInvestido">Valor inicial investido</label>
+  <input class="ad-input" id="valorInvestido" type="text" value="R$ 1.000,00" />
+</div>
+<div class="ad-field">
+  <label for="aporteMensal">Aporte mensal (opcional)</label>
+  <input class="ad-input" id="aporteMensal" type="text" value="R$ 0,00" />
+  <small>Agora o comparador também pode projetar aportes mensais.</small>
+</div>
+<div class="ad-field">
+  <label for="tempo">Tempo de investimento</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="tempo" type="number" value="10" min="1" />
+    <select class="ad-select" id="tipoTempo">
+      <option value="anos">Anos</option>
+      <option value="meses">Meses</option>
+    </select>
+  </div>
+</div>
+<div class="ad-field">
+  <label for="poupanca">Rentabilidade da poupança (%)</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="poupanca" type="number" step="0.01" value="0.5" />
+    <select class="ad-select" id="tipoPoupanca">
+      <option value="mensal">ao mês</option>
+      <option value="anual">ao ano</option>
+    </select>
+  </div>
+</div>
+<div class="ad-field">
+  <label for="investimento">Rentabilidade de outro investimento (%)</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="investimento" type="number" step="0.01" value="1" />
+    <select class="ad-select" id="tipoInvestimento">
+      <option value="mensal">ao mês</option>
+      <option value="anual">ao ano</option>
+    </select>
+  </div>
+</div>
+<div class="ad-actions">
+  <button class="ad-btn ad-btn-primary" type="button" onclick="comparar()">Comparar</button>
+  <button class="ad-btn ad-btn-secondary" type="button" onclick="limpar()">Nova simulação</button>
+</div>
+<div class="ad-actions" style="margin-top:10px;">
+  <a class="ad-btn ad-btn-ghost" href="index.html">Voltar</a>
+  <button class="ad-btn ad-btn-ghost" type="button" onclick="exportarCSV()">Exportar CSV</button>
+</div>
+
+          </aside>
+
+          <main class="ad-content">
+
+<section class="ad-kpis">
+  <div class="ad-kpi ad-highlight">
+    <div class="ad-kpi-title">Valor final (Poupança)</div>
+    <div class="ad-kpi-value" id="kpiPoupanca">—</div>
+    <div class="ad-kpi-sub">cenário 1</div>
+  </div>
+  <div class="ad-kpi">
+    <div class="ad-kpi-title">Valor final (Outro)</div>
+    <div class="ad-kpi-value" id="kpiOutro">—</div>
+    <div class="ad-kpi-sub">cenário 2</div>
+  </div>
+  <div class="ad-kpi">
+    <div class="ad-kpi-title">Diferença</div>
+    <div class="ad-kpi-value" id="kpiDiferenca">—</div>
+    <div class="ad-kpi-sub" id="subDiferenca">—</div>
+  </div>
+  <div class="ad-kpi">
+    <div class="ad-kpi-title">Vantagem percentual</div>
+    <div class="ad-kpi-value" id="kpiVantagem">—</div>
+    <div class="ad-kpi-sub">sobre a poupança</div>
+  </div>
+</section>
+
+<section class="ad-result-grid">
+  <article class="ad-card ad-panel">
+    <div class="ad-table-head">
+      <h3>Evolução comparativa</h3>
+      <div class="ad-badges">
+        <span class="ad-badge" id="badgeCompPrazo">—</span>
+        <span class="ad-badge" id="badgeCompAporte">—</span>
+      </div>
+    </div>
+    <div class="ad-chart-box"><canvas id="chartComparador"></canvas></div>
+  </article>
+  <article class="ad-card ad-panel">
+    <h3>Leitura rápida</h3>
+    <div id="analiseComparador" class="ad-note">Faça uma simulação para ver a análise automática.</div>
+    <div class="ad-divider"></div>
+    <div class="ad-panel-grid">
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Taxa Poupança (efetiva)</div><div class="ad-kpi-value" id="taxaEfPoupanca">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Taxa Outro (efetiva)</div><div class="ad-kpi-value" id="taxaEfOutro">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Total aportado</div><div class="ad-kpi-value" id="totalAportadoComp">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Juros extras (Outro)</div><div class="ad-kpi-value" id="jurosExtrasOutro">—</div></div>
+    </div>
+  </article>
+</section>
+
+<section class="ad-card ad-table-card">
+  <div class="ad-table-head">
+    <h3>Tabela comparativa mensal</h3>
+    <div class="ad-table-tools">
+      <button class="ad-btn ad-btn-secondary" type="button" onclick="alternarTabela()">Mostrar resumo anual</button>
+    </div>
+  </div>
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th class="ad-right">Poupança</th>
+          <th class="ad-right">Outro investimento</th>
+          <th class="ad-right">Diferença</th>
+          <th class="ad-right">% vantagem</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyComparador">
+        <tr><td colspan="5" class="ad-muted">Preencha e clique em <strong>Comparar</strong>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+          </main>
+        </section>
+
+        <div class="ad-footer">
+          Simulador educacional • Acorda, Dinheiro • Resultados estimados e sem garantia de rentabilidade futura.
+        </div>
+      </div>
+
+      <script src="./acorda.js"></script>
+      <script>
+
+let chartComparador = null;
+let linhasComparador = [];
+let modoAnual = false;
+
+function ler(){
+  let tempo = Number(AD.byId('tempo').value);
+  if (!Number.isFinite(tempo) || tempo <= 0) tempo = 1;
+  if (AD.byId('tipoTempo').value === 'anos') tempo *= 12;
+
+  return {
+    valorInicial: AD.parseBRL(AD.byId('valorInvestido').value),
+    aporteMensal: AD.parseBRL(AD.byId('aporteMensal').value),
+    tempo,
+    taxaPoupanca: AD.monthlyRateFromPercent(Number(AD.byId('poupanca').value), AD.byId('tipoPoupanca').value === 'anual' ? 'anual' : 'mensal'),
+    taxaOutro: AD.monthlyRateFromPercent(Number(AD.byId('investimento').value), AD.byId('tipoInvestimento').value === 'anual' ? 'anual' : 'mensal')
+  };
+}
+
+function serieComparativa(p){
+  let saldoP = p.valorInicial;
+  let saldoO = p.valorInicial;
+  let aportesAcum = p.valorInicial;
+  const out = [];
+  for (let mes = 1; mes <= p.tempo; mes++){
+    saldoP = saldoP * (1 + p.taxaPoupanca) + p.aporteMensal;
+    saldoO = saldoO * (1 + p.taxaOutro) + p.aporteMensal;
+    aportesAcum += p.aporteMensal;
+    const diferenca = saldoO - saldoP;
+    out.push({
+      mes,
+      poupanca: saldoP,
+      outro: saldoO,
+      diferenca,
+      vantagemPct: saldoP > 0 ? (diferenca / saldoP) * 100 : 0,
+      aportesAcum
+    });
+  }
+  return out;
+}
+
+function comparar(){
+  const p = ler();
+  linhasComparador = serieComparativa(p);
+  const last = linhasComparador[linhasComparador.length - 1];
+  const totalAportado = p.valorInicial + p.aporteMensal * p.tempo;
+  const jurosP = last.poupanca - totalAportado;
+  const jurosO = last.outro - totalAportado;
+  const dif = last.diferenca;
+  const vantagem = last.poupanca ? (dif / last.poupanca) * 100 : 0;
+
+  AD.byId('kpiPoupanca').textContent = AD.fmtBRL(last.poupanca);
+  AD.byId('kpiOutro').textContent = AD.fmtBRL(last.outro);
+  AD.byId('kpiDiferenca').textContent = AD.fmtBRL(dif);
+  AD.byId('subDiferenca').textContent = dif >= 0 ? 'Outro investimento rende mais' : 'Poupança rende mais';
+  AD.byId('kpiVantagem').textContent = AD.fmtPct(vantagem);
+  AD.byId('taxaEfPoupanca').textContent = `${AD.fmtPct(p.taxaPoupanca*100)} a.m.`;
+  AD.byId('taxaEfOutro').textContent = `${AD.fmtPct(p.taxaOutro*100)} a.m.`;
+  AD.byId('totalAportadoComp').textContent = AD.fmtBRL(totalAportado);
+  AD.byId('jurosExtrasOutro').textContent = AD.fmtBRL(jurosO - jurosP);
+
+  AD.byId('badgeCompPrazo').textContent = `${p.tempo} meses`;
+  AD.byId('badgeCompAporte').textContent = `Aporte ${AD.fmtBRL(p.aporteMensal)}`;
+
+  AD.byId('analiseComparador').innerHTML = `
+    <strong>Resultado:</strong> ao final do período, o cenário de ${dif >= 0 ? 'outro investimento' : 'poupança'} ficou 
+    <strong>${AD.fmtBRL(Math.abs(dif))}</strong> ${dif >= 0 ? 'acima' : 'abaixo'} do outro cenário.
+    <br><br>
+    <span class="ad-muted">Esse comparativo considera juros compostos e ${p.aporteMensal > 0 ? 'aportes mensais iguais em ambos os cenários' : 'sem aportes mensais'}.</span>
+  `;
+
+  renderGrafico();
+  renderTabela();
+}
+
+function renderGrafico(){
+  chartComparador = AD.destroyChart(chartComparador);
+  const labels = ['Início', ...linhasComparador.map(r => `M${r.mes}`)];
+  const dataP = [AD.parseBRL(AD.byId('valorInvestido').value), ...linhasComparador.map(r => r.poupanca)];
+  const dataO = [AD.parseBRL(AD.byId('valorInvestido').value), ...linhasComparador.map(r => r.outro)];
+
+  chartComparador = new Chart(AD.byId('chartComparador'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Poupança', data: dataP, borderWidth: 2, tension: .25 },
+        { label: 'Outro investimento', data: dataO, borderWidth: 2, tension: .25 }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { tooltip: AD.chartMoneyTooltip(), legend: { position: 'bottom' } },
+      scales: { y: { ticks: { callback: AD.moneyTick } } }
+    }
+  });
+}
+
+function rowsTabela(){
+  if (!modoAnual) return linhasComparador;
+  return AD.toSnapshotsMonthly(linhasComparador, 12);
+}
+
+function renderTabela(){
+  const tbody = AD.byId('tbodyComparador');
+  const rows = rowsTabela();
+  if (!rows.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="ad-muted">Sem dados.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.mes}</td>
+      <td class="ad-right">${AD.fmtBRL(r.poupanca)}</td>
+      <td class="ad-right">${AD.fmtBRL(r.outro)}</td>
+      <td class="ad-right ${r.diferenca >= 0 ? 'ad-success' : 'ad-danger'}">${AD.fmtBRL(r.diferenca)}</td>
+      <td class="ad-right">${AD.fmtPct(r.vantagemPct)}</td>
+    </tr>
+  `).join('');
+}
+
+function alternarTabela(){
+  modoAnual = !modoAnual;
+  const btn = document.querySelector('button[onclick="alternarTabela()"]');
+  if (btn) btn.textContent = modoAnual ? 'Mostrar mensal completo' : 'Mostrar resumo anual';
+  renderTabela();
+}
+
+function limpar(){
+  ['valorInvestido','aporteMensal'].forEach(id => AD.byId(id).value = 'R$ 0,00');
+  AD.byId('tempo').value = '';
+  AD.byId('poupanca').value = '';
+  AD.byId('investimento').value = '';
+  linhasComparador = [];
+  renderTabela();
+  chartComparador = AD.destroyChart(chartComparador);
+  ['kpiPoupanca','kpiOutro','kpiDiferenca','kpiVantagem','taxaEfPoupanca','taxaEfOutro','totalAportadoComp','jurosExtrasOutro'].forEach(id => AD.byId(id).textContent = '—');
+  AD.byId('subDiferenca').textContent = '—';
+  AD.byId('badgeCompPrazo').textContent = '—';
+  AD.byId('badgeCompAporte').textContent = '—';
+  AD.byId('analiseComparador').textContent = 'Faça uma simulação para ver a análise automática.';
+}
+
+function exportarCSV(){
+  if (!linhasComparador.length){ alert('Faça uma simulação antes de exportar.'); return; }
+  const rows = rowsTabela();
+  const csv = [
+    ['Mes','Poupanca','Outro Investimento','Diferenca','Vantagem %'],
+    ...rows.map(r => [r.mes, r.poupanca.toFixed(2), r.outro.toFixed(2), r.diferenca.toFixed(2), r.vantagemPct.toFixed(4)])
+  ];
+  AD.downloadCSV('comparador-investimentos.csv', csv);
+}
+
+AD.bindCurrencyInputs(['valorInvestido','aporteMensal']);
+comparar();
+
+      </script>
+    </body>
+    </html>

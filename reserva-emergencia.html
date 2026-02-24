@@ -1,0 +1,291 @@
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Reserva de Emergência - Acorda, Dinheiro</title>
+      <link rel="stylesheet" href="./acorda.css" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+      <div class="ad-container">
+        <section class="ad-hero">
+          <h1>🚨 Reserva de Emergência</h1>
+          <p>Defina sua meta de proteção financeira, acompanhe o progresso e projete o tempo para completar a reserva.</p>
+        </section>
+
+        <section class="ad-page">
+          <aside class="ad-card ad-form">
+
+<h2>Monte sua reserva de emergência</h2>
+<div class="ad-field">
+  <label for="gastosMensais">Gasto mensal essencial</label>
+  <input class="ad-input" id="gastosMensais" type="text" value="R$ 3.000,00" />
+</div>
+<div class="ad-field">
+  <label for="mesesReserva">Quantos meses deseja cobrir?</label>
+  <select class="ad-select" id="mesesReserva">
+    <option value="3">3 meses</option>
+    <option value="6" selected>6 meses</option>
+    <option value="9">9 meses</option>
+    <option value="12">12 meses</option>
+  </select>
+</div>
+<div class="ad-field">
+  <label for="valorAtual">Quanto você já tem reservado?</label>
+  <input class="ad-input" id="valorAtual" type="text" value="R$ 2.000,00" />
+</div>
+<div class="ad-field">
+  <label for="aporteMensal">Quanto consegue guardar por mês?</label>
+  <input class="ad-input" id="aporteMensal" type="text" value="R$ 500,00" />
+  <small>Usado para estimar o tempo para completar sua reserva.</small>
+</div>
+<div class="ad-field">
+  <label for="rendimento">Rentabilidade da reserva (opcional)</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="rendimento" type="number" step="0.01" value="0.7" />
+    <select class="ad-select" id="tipoRendimento">
+      <option value="mensal">ao mês</option>
+      <option value="anual">ao ano</option>
+    </select>
+  </div>
+</div>
+<div class="ad-actions">
+  <button class="ad-btn ad-btn-primary" type="button" onclick="simularReserva()">Simular</button>
+  <button class="ad-btn ad-btn-secondary" type="button" onclick="limpar()">Nova simulação</button>
+</div>
+<div class="ad-actions" style="margin-top:10px;">
+  <a class="ad-btn ad-btn-ghost" href="index.html">Voltar</a>
+  <button class="ad-btn ad-btn-ghost" type="button" onclick="exportarCSV()">Exportar CSV</button>
+</div>
+
+          </aside>
+
+          <main class="ad-content">
+
+<section class="ad-kpis">
+  <div class="ad-kpi ad-highlight"><div class="ad-kpi-title">Meta da reserva</div><div class="ad-kpi-value" id="kpiMetaReserva">—</div><div class="ad-kpi-sub">gastos x meses</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Você já tem</div><div class="ad-kpi-value" id="kpiJaTemReserva">—</div><div class="ad-kpi-sub">valor acumulado</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Falta acumular</div><div class="ad-kpi-value" id="kpiFaltaReserva">—</div><div class="ad-kpi-sub">distância até a meta</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Progresso</div><div class="ad-kpi-value" id="kpiProgressoReserva">—</div><div class="ad-kpi-sub">percentual concluído</div></div>
+</section>
+
+<article class="ad-card ad-panel">
+  <div class="ad-table-head">
+    <h3>Progresso da reserva</h3>
+    <div class="ad-badges">
+      <span class="ad-badge" id="badgeReservaMeta">—</span>
+      <span class="ad-badge" id="badgeReservaPrazo">—</span>
+    </div>
+  </div>
+  <div class="ad-progress"><span id="barraReserva"></span></div>
+  <p id="textoReserva" class="ad-note" style="margin-top:10px;">Faça a simulação para ver uma análise automática.</p>
+</article>
+
+<section class="ad-result-grid">
+  <article class="ad-card ad-panel">
+    <h3>Evolução até completar a reserva</h3>
+    <div class="ad-chart-box"><canvas id="chartReserva"></canvas></div>
+  </article>
+  <article class="ad-card ad-panel">
+    <h3>Cenários de meta</h3>
+    <div class="ad-chart-box"><canvas id="chartCenariosReserva"></canvas></div>
+  </article>
+</section>
+
+<section class="ad-card ad-table-card">
+  <div class="ad-table-head">
+    <h3>Tabela de formação da reserva</h3>
+    <div class="ad-table-tools">
+      <button class="ad-btn ad-btn-secondary" type="button" onclick="alternarTabela()">Mostrar marcos anuais</button>
+    </div>
+  </div>
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th class="ad-right">Saldo final</th>
+          <th class="ad-right">Aportes acumulados</th>
+          <th class="ad-right">Juros acumulados</th>
+          <th class="ad-right">% da meta</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyReserva">
+        <tr><td colspan="5" class="ad-muted">Preencha e clique em <strong>Simular</strong>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+          </main>
+        </section>
+
+        <div class="ad-footer">
+          Simulador educacional • Acorda, Dinheiro • Resultados estimados e sem garantia de rentabilidade futura.
+        </div>
+      </div>
+
+      <script src="./acorda.js"></script>
+      <script>
+
+let chartReserva = null;
+let chartCenariosReserva = null;
+let linhasReserva = [];
+let anualReserva = false;
+
+function lerReserva(){
+  const gastosMensais = AD.parseBRL(AD.byId('gastosMensais').value);
+  const mesesReserva = Number(AD.byId('mesesReserva').value);
+  const valorAtual = AD.parseBRL(AD.byId('valorAtual').value);
+  const aporteMensal = AD.parseBRL(AD.byId('aporteMensal').value);
+  const taxaMensal = AD.monthlyRateFromPercent(Number(AD.byId('rendimento').value), AD.byId('tipoRendimento').value);
+  const meta = gastosMensais * mesesReserva;
+  return { gastosMensais, mesesReserva, valorAtual, aporteMensal, taxaMensal, meta };
+}
+
+function simularFormacao(d, limiteMeses=600){
+  let saldo = d.valorAtual;
+  let aportesAcum = d.valorAtual;
+  const rows = [];
+  if (d.meta <= 0) return rows;
+  for (let mes = 1; mes <= limiteMeses; mes++){
+    saldo = saldo * (1 + d.taxaMensal) + d.aporteMensal;
+    aportesAcum += d.aporteMensal;
+    const jurosAcum = saldo - aportesAcum;
+    const pctMeta = (saldo / d.meta) * 100;
+    rows.push({ mes, saldoFinal: saldo, aportesAcum, jurosAcum, pctMeta });
+    if (saldo >= d.meta) break;
+  }
+  return rows;
+}
+
+function simularReserva(){
+  const d = lerReserva();
+  if (d.meta <= 0){
+    alert('Informe um gasto mensal válido.');
+    return;
+  }
+
+  linhasReserva = simularFormacao(d);
+  const falta = Math.max(0, d.meta - d.valorAtual);
+  const progresso = d.meta > 0 ? (d.valorAtual / d.meta) * 100 : 0;
+  const last = linhasReserva[linhasReserva.length - 1];
+  const mesesProj = d.valorAtual >= d.meta ? 0 : (last && last.saldoFinal >= d.meta ? last.mes : null);
+  const saldoProjetado = last ? last.saldoFinal : d.valorAtual;
+
+  AD.byId('kpiMetaReserva').textContent = AD.fmtBRL(d.meta);
+  AD.byId('kpiJaTemReserva').textContent = AD.fmtBRL(d.valorAtual);
+  AD.byId('kpiFaltaReserva').textContent = AD.fmtBRL(falta);
+  AD.byId('kpiProgressoReserva').textContent = AD.fmtPct(progresso);
+
+  AD.byId('badgeReservaMeta').textContent = `Meta: ${d.mesesReserva} meses`;
+  AD.byId('badgeReservaPrazo').textContent = mesesProj === null ? 'Prazo: não atingido' : `Prazo proj.: ${mesesProj} meses`;
+
+  AD.byId('barraReserva').style.width = `${Math.min(progresso,100).toFixed(2)}%`;
+
+  AD.byId('textoReserva').innerHTML = `
+    Sua meta de reserva é <strong>${AD.fmtBRL(d.meta)}</strong> (${d.mesesReserva} meses de gastos essenciais).
+    Você já concluiu <strong>${AD.fmtPct(progresso)}</strong> da meta.
+    ${mesesProj !== null ? `<br><br>Com aporte de <strong>${AD.fmtBRL(d.aporteMensal)}</strong> e rendimento de <strong>${AD.fmtPct(d.taxaMensal*100)} a.m.</strong>, a projeção indica conclusão em <strong>${mesesProj} meses</strong>.` : ''}
+    ${mesesProj === null ? '<br><br><span class="ad-muted">Com os parâmetros atuais, a simulação não atingiu a meta dentro do limite projetado. Aumente o aporte ou ajuste o prazo/meta.</span>' : ''}
+  `;
+
+  renderGrafico(d, saldoProjetado);
+  renderCenarios(d);
+  renderTabela();
+}
+
+function renderGrafico(d){
+  chartReserva = AD.destroyChart(chartReserva);
+  const labels = ['Agora', ...linhasReserva.map(r => `M${r.mes}`)];
+  const patrimonio = [d.valorAtual, ...linhasReserva.map(r => r.saldoFinal)];
+  const metaLine = labels.map(() => d.meta);
+
+  chartReserva = new Chart(AD.byId('chartReserva'), {
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'Saldo da reserva', data:patrimonio, borderWidth:2, tension:.25 },
+      { label:'Meta da reserva', data:metaLine, borderWidth:2, borderDash:[6,4], pointRadius:0 }
+    ]},
+    options:{
+      maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ tooltip: AD.chartMoneyTooltip(), legend:{ position:'bottom' } },
+      scales:{ y:{ ticks:{ callback: AD.moneyTick } } }
+    }
+  });
+}
+
+function renderCenarios(d){
+  chartCenariosReserva = AD.destroyChart(chartCenariosReserva);
+  const metas = [3,6,9,12];
+  const valores = metas.map(m => d.gastosMensais * m);
+  chartCenariosReserva = new Chart(AD.byId('chartCenariosReserva'), {
+    type:'bar',
+    data:{
+      labels: metas.map(m => `${m} meses`),
+      datasets:[{ label:'Meta de reserva', data: valores, borderWidth:1 }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ tooltip: AD.chartMoneyTooltip(), legend:{ position:'bottom' } },
+      scales:{ y:{ ticks:{ callback: AD.moneyTick } } }
+    }
+  });
+}
+
+function tabelaRows(){
+  return anualReserva ? AD.toSnapshotsMonthly(linhasReserva, 12) : linhasReserva;
+}
+function renderTabela(){
+  const tbody = AD.byId('tbodyReserva');
+  const rows = tabelaRows();
+  if (!rows.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="ad-muted">Sem dados.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.mes}</td>
+      <td class="ad-right"><strong>${AD.fmtBRL(r.saldoFinal)}</strong></td>
+      <td class="ad-right">${AD.fmtBRL(r.aportesAcum)}</td>
+      <td class="ad-right">${AD.fmtBRL(r.jurosAcum)}</td>
+      <td class="ad-right">${AD.fmtPct(r.pctMeta)}</td>
+    </tr>
+  `).join('');
+}
+function alternarTabela(){
+  anualReserva = !anualReserva;
+  const btn = document.querySelector('button[onclick="alternarTabela()"]');
+  if (btn) btn.textContent = anualReserva ? 'Mostrar mensal completo' : 'Mostrar marcos anuais';
+  renderTabela();
+}
+function exportarCSV(){
+  if (!linhasReserva.length){ alert('Faça uma simulação antes de exportar.'); return; }
+  AD.downloadCSV('reserva-emergencia.csv', [
+    ['Mes','Saldo Final','Aportes Acumulados','Juros Acumulados','Pct Meta'],
+    ...tabelaRows().map(r => [r.mes, r.saldoFinal.toFixed(2), r.aportesAcum.toFixed(2), r.jurosAcum.toFixed(2), r.pctMeta.toFixed(4)])
+  ]);
+}
+function limpar(){
+  ['gastosMensais','valorAtual','aporteMensal'].forEach(id => AD.byId(id).value = 'R$ 0,00');
+  AD.byId('mesesReserva').value = '6';
+  AD.byId('rendimento').value = '0.7';
+  linhasReserva = [];
+  renderTabela();
+  chartReserva = AD.destroyChart(chartReserva);
+  chartCenariosReserva = AD.destroyChart(chartCenariosReserva);
+  ['kpiMetaReserva','kpiJaTemReserva','kpiFaltaReserva','kpiProgressoReserva'].forEach(id => AD.byId(id).textContent = '—');
+  AD.byId('badgeReservaMeta').textContent = '—';
+  AD.byId('badgeReservaPrazo').textContent = '—';
+  AD.byId('textoReserva').textContent = 'Faça a simulação para ver uma análise automática.';
+  AD.byId('barraReserva').style.width = '0%';
+}
+
+AD.bindCurrencyInputs(['gastosMensais','valorAtual','aporteMensal']);
+simularReserva();
+
+      </script>
+    </body>
+    </html>

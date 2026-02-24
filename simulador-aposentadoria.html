@@ -1,0 +1,282 @@
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Simulador de Aposentadoria - Acorda, Dinheiro</title>
+      <link rel="stylesheet" href="./acorda.css" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+      <div class="ad-container">
+        <section class="ad-hero">
+          <h1>🧓 Simulador de Aposentadoria</h1>
+          <p>Planeje seu futuro com visão clara: montante acumulado, renda estimada, gráfico de evolução e tabela detalhada.</p>
+        </section>
+
+        <section class="ad-page">
+          <aside class="ad-card ad-form">
+
+<h2>Planeje sua aposentadoria</h2>
+<div class="ad-field">
+  <label for="idadeAtual">Idade atual</label>
+  <input class="ad-input" id="idadeAtual" type="number" min="0" max="100" value="30" />
+</div>
+<div class="ad-field">
+  <label for="idadeAposentadoria">Idade desejada para aposentadoria</label>
+  <input class="ad-input" id="idadeAposentadoria" type="number" min="1" max="120" value="60" />
+</div>
+<div class="ad-field">
+  <label for="valorAtual">Quanto você já tem investido?</label>
+  <input class="ad-input" id="valorAtual" type="text" value="R$ 10.000,00" />
+</div>
+<div class="ad-field">
+  <label for="aporte">Aporte mensal</label>
+  <input class="ad-input" id="aporte" type="text" value="R$ 500,00" />
+</div>
+<div class="ad-field">
+  <label for="taxa">Rentabilidade esperada</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="taxa" type="number" step="0.01" value="1" />
+    <select class="ad-select" id="tipoJuros">
+      <option value="mensal">ao mês</option>
+      <option value="anual">ao ano</option>
+    </select>
+  </div>
+</div>
+<div class="ad-field">
+  <label for="taxaRetirada">Taxa estimada para renda mensal (opcional)</label>
+  <input class="ad-input" id="taxaRetirada" type="number" step="0.01" value="0.6" />
+  <small>Exemplo: 0,6% ao mês para estimar renda conservadora.</small>
+</div>
+<div class="ad-actions">
+  <button class="ad-btn ad-btn-primary" type="button" onclick="simularAposentadoria()">Simular</button>
+  <button class="ad-btn ad-btn-secondary" type="button" onclick="limpar()">Nova simulação</button>
+</div>
+<div class="ad-actions" style="margin-top:10px;">
+  <a class="ad-btn ad-btn-ghost" href="index.html">Voltar</a>
+  <button class="ad-btn ad-btn-ghost" type="button" onclick="exportarCSV()">Exportar CSV</button>
+</div>
+<div class="ad-divider"></div>
+<div class="ad-note">O simulador agora entrega visão mensal e marcos anuais para facilitar seu planejamento e conteúdo educativo.</div>
+
+          </aside>
+
+          <main class="ad-content">
+
+<section class="ad-kpis">
+  <div class="ad-kpi ad-highlight"><div class="ad-kpi-title">Montante na aposentadoria</div><div class="ad-kpi-value" id="kpiMontanteApos">—</div><div class="ad-kpi-sub">valor acumulado</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Total aportado</div><div class="ad-kpi-value" id="kpiAportadoApos">—</div><div class="ad-kpi-sub">capital investido</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Juros acumulados</div><div class="ad-kpi-value" id="kpiJurosApos">—</div><div class="ad-kpi-sub">crescimento do patrimônio</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Renda mensal estimada</div><div class="ad-kpi-value" id="kpiRendaApos">—</div><div class="ad-kpi-sub" id="subRendaApos">—</div></div>
+</section>
+
+<section class="ad-result-grid">
+  <article class="ad-card ad-panel">
+    <div class="ad-table-head">
+      <h3>Evolução até a aposentadoria</h3>
+      <div class="ad-badges">
+        <span class="ad-badge" id="badgeIdadeApos">—</span>
+        <span class="ad-badge" id="badgePrazoApos">—</span>
+      </div>
+    </div>
+    <div class="ad-chart-box"><canvas id="chartApos"></canvas></div>
+  </article>
+
+  <article class="ad-card ad-panel">
+    <h3>Resumo do planejamento</h3>
+    <div id="textoApos" class="ad-note">Faça uma simulação para ver o resumo.</div>
+    <div class="ad-divider"></div>
+    <div class="ad-panel-grid">
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Idade atual</div><div class="ad-kpi-value" id="resIdadeAtual">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Idade alvo</div><div class="ad-kpi-value" id="resIdadeAlvo">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Taxa efetiva (mês)</div><div class="ad-kpi-value" id="resTaxaApos">—</div></div>
+      <div class="ad-card ad-panel"><div class="ad-kpi-title">Prazo total</div><div class="ad-kpi-value" id="resPrazoApos">—</div></div>
+    </div>
+  </article>
+</section>
+
+<section class="ad-card ad-table-card">
+  <div class="ad-table-head">
+    <h3>Tabela de evolução</h3>
+    <div class="ad-table-tools">
+      <button class="ad-btn ad-btn-secondary" type="button" onclick="alternarTabela()">Mostrar marcos anuais</button>
+    </div>
+  </div>
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th>Idade aprox.</th>
+          <th class="ad-right">Saldo final</th>
+          <th class="ad-right">Aportes acumulados</th>
+          <th class="ad-right">Juros acumulados</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyApos">
+        <tr><td colspan="5" class="ad-muted">Preencha e clique em <strong>Simular</strong>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+          </main>
+        </section>
+
+        <div class="ad-footer">
+          Simulador educacional • Acorda, Dinheiro • Resultados estimados e sem garantia de rentabilidade futura.
+        </div>
+      </div>
+
+      <script src="./acorda.js"></script>
+      <script>
+
+let chartApos = null;
+let linhasApos = [];
+let anualApos = false;
+
+function lerApos(){
+  const idadeAtual = Number(AD.byId('idadeAtual').value);
+  const idadeAlvo = Number(AD.byId('idadeAposentadoria').value);
+  const valorAtual = AD.parseBRL(AD.byId('valorAtual').value);
+  const aporte = AD.parseBRL(AD.byId('aporte').value);
+  const taxaMensal = AD.monthlyRateFromPercent(Number(AD.byId('taxa').value), AD.byId('tipoJuros').value);
+  const taxaRetirada = (Number(AD.byId('taxaRetirada').value) || 0) / 100;
+  const meses = Math.max(0, Math.round((idadeAlvo - idadeAtual) * 12));
+  return { idadeAtual, idadeAlvo, valorAtual, aporte, taxaMensal, taxaRetirada, meses };
+}
+
+function serieApos(d){
+  let saldo = d.valorAtual;
+  let aportesAcum = d.valorAtual;
+  const out = [];
+  for (let mes = 1; mes <= d.meses; mes++){
+    saldo = saldo * (1 + d.taxaMensal) + d.aporte;
+    aportesAcum += d.aporte;
+    out.push({
+      mes,
+      idadeAprox: d.idadeAtual + mes/12,
+      saldoFinal: saldo,
+      aportesAcum,
+      jurosAcum: saldo - aportesAcum
+    });
+  }
+  return out;
+}
+
+function simularAposentadoria(){
+  const d = lerApos();
+  if (d.idadeAlvo <= d.idadeAtual){
+    alert('A idade desejada para aposentadoria deve ser maior que a idade atual.');
+    return;
+  }
+  linhasApos = serieApos(d);
+  const last = linhasApos[linhasApos.length - 1];
+  const montante = last.saldoFinal;
+  const aportado = last.aportesAcum;
+  const juros = last.jurosAcum;
+  const renda = montante * d.taxaRetirada;
+
+  AD.byId('kpiMontanteApos').textContent = AD.fmtBRL(montante);
+  AD.byId('kpiAportadoApos').textContent = AD.fmtBRL(aportado);
+  AD.byId('kpiJurosApos').textContent = AD.fmtBRL(juros);
+  AD.byId('kpiRendaApos').textContent = AD.fmtBRL(renda);
+  AD.byId('subRendaApos').textContent = `com retirada de ${AD.fmtPct(d.taxaRetirada*100)} ao mês`;
+
+  AD.byId('badgeIdadeApos').textContent = `${d.idadeAtual} → ${d.idadeAlvo} anos`;
+  AD.byId('badgePrazoApos').textContent = `${d.meses} meses`;
+
+  AD.byId('resIdadeAtual').textContent = String(d.idadeAtual);
+  AD.byId('resIdadeAlvo').textContent = String(d.idadeAlvo);
+  AD.byId('resTaxaApos').textContent = `${AD.fmtPct(d.taxaMensal*100)} a.m.`;
+  AD.byId('resPrazoApos').textContent = `${Math.floor(d.meses/12)}a ${d.meses%12}m`;
+
+  AD.byId('textoApos').innerHTML = `
+    Com aporte mensal de <strong>${AD.fmtBRL(d.aporte)}</strong> e taxa de <strong>${AD.fmtPct(d.taxaMensal*100)} a.m.</strong>,
+    você pode acumular aproximadamente <strong>${AD.fmtBRL(montante)}</strong> até os <strong>${d.idadeAlvo} anos</strong>.
+    <br><br>
+    <span class="ad-muted">A renda mensal estimada usa uma taxa de retirada informada por você.</span>
+  `;
+
+  renderGrafico(d);
+  renderTabela();
+}
+
+function renderGrafico(d){
+  chartApos = AD.destroyChart(chartApos);
+  const labels = ['Início', ...linhasApos.map(r => `M${r.mes}`)];
+  const patrimonio = [d.valorAtual, ...linhasApos.map(r => r.saldoFinal)];
+  const aportes = [d.valorAtual, ...linhasApos.map(r => r.aportesAcum)];
+
+  chartApos = new Chart(AD.byId('chartApos'), {
+    type: 'line',
+    data: { labels, datasets: [
+      { label:'Patrimônio', data: patrimonio, borderWidth:2, tension:.25 },
+      { label:'Total aportado', data: aportes, borderWidth:2, tension:.2 }
+    ]},
+    options: {
+      maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ tooltip: AD.chartMoneyTooltip(), legend:{ position:'bottom' } },
+      scales:{ y:{ ticks:{ callback: AD.moneyTick } } }
+    }
+  });
+}
+
+function tabelaRows(){
+  return anualApos ? AD.toSnapshotsMonthly(linhasApos, 12) : linhasApos;
+}
+function renderTabela(){
+  const tbody = AD.byId('tbodyApos');
+  const rows = tabelaRows();
+  if (!rows.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="ad-muted">Sem dados.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.mes}</td>
+      <td>${r.idadeAprox.toFixed(1).replace('.', ',')} anos</td>
+      <td class="ad-right"><strong>${AD.fmtBRL(r.saldoFinal)}</strong></td>
+      <td class="ad-right">${AD.fmtBRL(r.aportesAcum)}</td>
+      <td class="ad-right">${AD.fmtBRL(r.jurosAcum)}</td>
+    </tr>
+  `).join('');
+}
+function alternarTabela(){
+  anualApos = !anualApos;
+  const btn = document.querySelector('button[onclick="alternarTabela()"]');
+  if (btn) btn.textContent = anualApos ? 'Mostrar mensal completo' : 'Mostrar marcos anuais';
+  renderTabela();
+}
+function exportarCSV(){
+  if (!linhasApos.length){ alert('Faça uma simulação antes de exportar.'); return; }
+  AD.downloadCSV('simulador-aposentadoria.csv', [
+    ['Mes','Idade Aprox','Saldo Final','Aportes Acumulados','Juros Acumulados'],
+    ...tabelaRows().map(r => [r.mes, r.idadeAprox.toFixed(2), r.saldoFinal.toFixed(2), r.aportesAcum.toFixed(2), r.jurosAcum.toFixed(2)])
+  ]);
+}
+function limpar(){
+  AD.byId('idadeAtual').value = '';
+  AD.byId('idadeAposentadoria').value = '';
+  AD.byId('valorAtual').value = 'R$ 0,00';
+  AD.byId('aporte').value = 'R$ 0,00';
+  AD.byId('taxa').value = '';
+  AD.byId('taxaRetirada').value = '0.6';
+  linhasApos = [];
+  renderTabela();
+  chartApos = AD.destroyChart(chartApos);
+  ['kpiMontanteApos','kpiAportadoApos','kpiJurosApos','kpiRendaApos','resIdadeAtual','resIdadeAlvo','resTaxaApos','resPrazoApos'].forEach(id => AD.byId(id).textContent = '—');
+  AD.byId('subRendaApos').textContent = '—';
+  AD.byId('badgeIdadeApos').textContent = '—';
+  AD.byId('badgePrazoApos').textContent = '—';
+  AD.byId('textoApos').textContent = 'Faça uma simulação para ver o resumo.';
+}
+
+AD.bindCurrencyInputs(['valorAtual','aporte']);
+simularAposentadoria();
+
+      </script>
+    </body>
+    </html>

@@ -1,0 +1,255 @@
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Simulador de Inflação - Acorda, Dinheiro</title>
+      <link rel="stylesheet" href="./acorda.css" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+      <div class="ad-container">
+        <section class="ad-hero">
+          <h1>📉 Simulador de Inflação</h1>
+          <p>Veja a perda do poder de compra com IPCA anual, agora com gráfico e tabela para análise profissional.</p>
+        </section>
+
+        <section class="ad-page">
+          <aside class="ad-card ad-form">
+
+<h2>Corrija um valor pela inflação</h2>
+<div class="ad-field">
+  <label for="valor">Valor original</label>
+  <input class="ad-input" id="valor" type="text" value="R$ 1.000,00" />
+</div>
+<div class="ad-field">
+  <label for="anoInicial">Ano inicial</label>
+  <input class="ad-input" id="anoInicial" type="number" min="1994" max="2024" value="2010" />
+</div>
+<div class="ad-field">
+  <label for="anoFinal">Ano final</label>
+  <input class="ad-input" id="anoFinal" type="number" min="1995" max="2025" value="2024" />
+  <small>O cálculo usa a série anual de IPCA presente no arquivo original do seu simulador.</small>
+</div>
+<div class="ad-actions">
+  <button class="ad-btn ad-btn-primary" type="button" onclick="simularInflacao()">Simular</button>
+  <button class="ad-btn ad-btn-secondary" type="button" onclick="limpar()">Nova simulação</button>
+</div>
+<div class="ad-actions" style="margin-top:10px;">
+  <a class="ad-btn ad-btn-ghost" href="index.html">Voltar</a>
+  <button class="ad-btn ad-btn-ghost" type="button" onclick="exportarCSV()">Exportar CSV</button>
+</div>
+<div class="ad-divider"></div>
+<div class="ad-note">Agora com gráfico de evolução do valor corrigido e tabela ano a ano para facilitar explicações didáticas.</div>
+
+          </aside>
+
+          <main class="ad-content">
+
+<section class="ad-kpis">
+  <div class="ad-kpi ad-highlight"><div class="ad-kpi-title">Valor corrigido</div><div class="ad-kpi-value" id="kpiValorCorrigido">—</div><div class="ad-kpi-sub">mesmo poder de compra</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Inflação acumulada</div><div class="ad-kpi-value" id="kpiInflacaoAcumulada">—</div><div class="ad-kpi-sub">no período informado</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Perda do poder de compra</div><div class="ad-kpi-value" id="kpiPerdaPoder">—</div><div class="ad-kpi-sub">em relação ao valor final</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Multiplicador</div><div class="ad-kpi-value" id="kpiMultiplicador">—</div><div class="ad-kpi-sub">fator acumulado</div></div>
+</section>
+
+<section class="ad-result-grid">
+  <article class="ad-card ad-panel">
+    <div class="ad-table-head">
+      <h3>Evolução do valor corrigido</h3>
+      <div class="ad-badges"><span class="ad-badge" id="badgePeriodoInflacao">—</span></div>
+    </div>
+    <div class="ad-chart-box"><canvas id="chartInflacao"></canvas></div>
+  </article>
+  <article class="ad-card ad-panel">
+    <h3>Resumo didático</h3>
+    <div id="textoInflacao" class="ad-note">Preencha os campos e clique em <strong>Simular</strong>.</div>
+    <div class="ad-divider"></div>
+    <p class="ad-note"><strong>Observação:</strong> os resultados são estimativas baseadas na série anual cadastrada no simulador. Para uso técnico/contábil, valide com a fonte oficial que você for utilizar.</p>
+  </article>
+</section>
+
+<section class="ad-card ad-table-card">
+  <div class="ad-table-head">
+    <h3>Tabela anual (IPCA e fator acumulado)</h3>
+    <div class="ad-table-tools">
+      <button class="ad-btn ad-btn-ghost" type="button" onclick="copiarResumo()">Copiar resumo</button>
+    </div>
+  </div>
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Ano</th>
+          <th class="ad-right">IPCA do ano</th>
+          <th class="ad-right">Fator acumulado</th>
+          <th class="ad-right">Valor corrigido</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyInflacao">
+        <tr><td colspan="4" class="ad-muted">Sem dados.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+          </main>
+        </section>
+
+        <div class="ad-footer">
+          Simulador educacional • Acorda, Dinheiro • Resultados estimados e sem garantia de rentabilidade futura.
+        </div>
+      </div>
+
+      <script src="./acorda.js"></script>
+      <script>
+
+const ipcaPorAno = {
+  1994: 916.46,
+  1995: 22.41,
+  1996: 9.56,
+  1997: 5.22,
+  1998: 1.65,
+  1999: 8.94,
+  2000: 5.97,
+  2001: 7.67,
+  2002: 12.53,
+  2003: 9.3,
+  2004: 7.6,
+  2005: 5.69,
+  2006: 3.14,
+  2007: 4.46,
+  2008: 5.9,
+  2009: 4.31,
+  2010: 5.91,
+  2011: 6.5,
+  2012: 5.84,
+  2013: 5.91,
+  2014: 6.41,
+  2015: 10.67,
+  2016: 6.29,
+  2017: 2.95,
+  2018: 3.75,
+  2019: 4.31,
+  2020: 4.52,
+  2021: 10.06,
+  2022: 5.79,
+  2023: 4.62,
+  2024: 3.86
+};
+let chartInflacao = null;
+let linhasInflacao = [];
+let ultimoResumoInflacao = '';
+
+function simularInflacao(){
+  const valor = AD.parseBRL(AD.byId('valor').value);
+  const anoInicial = Number(AD.byId('anoInicial').value);
+  const anoFinal = Number(AD.byId('anoFinal').value);
+
+  if (!valor || !Number.isFinite(anoInicial) || !Number.isFinite(anoFinal) || anoInicial >= anoFinal){
+    alert('Preencha corretamente os campos. O ano final deve ser maior que o inicial.');
+    return;
+  }
+
+  let fator = 1;
+  linhasInflacao = [];
+  for (let ano = anoInicial; ano < anoFinal; ano++) {
+    const ipca = ipcaPorAno[ano];
+    if (ipca === undefined) continue;
+    fator *= (1 + ipca / 100);
+    linhasInflacao.push({
+      ano,
+      ipca,
+      fatorAcumulado: fator,
+      valorCorrigido: valor * fator
+    });
+  }
+
+  const valorCorrigido = valor * fator;
+  const inflacaoAcumulada = (fator - 1) * 100;
+  const perdaPoder = valorCorrigido > 0 ? ((valorCorrigido - valor) / valorCorrigido) * 100 : 0;
+
+  AD.byId('kpiValorCorrigido').textContent = AD.fmtBRL(valorCorrigido);
+  AD.byId('kpiInflacaoAcumulada').textContent = AD.fmtPct(inflacaoAcumulada);
+  AD.byId('kpiPerdaPoder').textContent = AD.fmtPct(perdaPoder);
+  AD.byId('kpiMultiplicador').textContent = `${fator.toFixed(4).replace('.', ',')}x`;
+  AD.byId('badgePeriodoInflacao').textContent = `${anoInicial} → ${anoFinal}`;
+
+  ultimoResumoInflacao = `Se você tivesse ${AD.fmtBRL(valor)} em ${anoInicial}, precisaria de aproximadamente ${AD.fmtBRL(valorCorrigido)} em ${anoFinal} para manter o mesmo poder de compra. A inflação acumulada estimada no período foi de ${AD.fmtPct(inflacaoAcumulada)}.`;
+
+  AD.byId('textoInflacao').innerHTML = `
+    ${ultimoResumoInflacao}
+    <br><br>
+    <span class="ad-muted">A tabela mostra o fator acumulado ano a ano para ajudar na explicação do cálculo.</span>
+  `;
+
+  renderGrafico(valor, anoInicial);
+  renderTabela();
+}
+
+function renderGrafico(valorInicial, anoInicial){
+  chartInflacao = AD.destroyChart(chartInflacao);
+  const labels = [String(anoInicial), ...linhasInflacao.map(l => String(l.ano + 1))];
+  const valores = [valorInicial, ...linhasInflacao.map(l => l.valorCorrigido)];
+
+  chartInflacao = new Chart(AD.byId('chartInflacao'), {
+    type:'line',
+    data:{ labels, datasets:[{ label:'Valor corrigido pela inflação', data:valores, borderWidth:2, tension:.25 }] },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ tooltip: AD.chartMoneyTooltip(), legend:{ position:'bottom' } },
+      scales:{ y:{ ticks:{ callback: AD.moneyTick } } }
+    }
+  });
+}
+
+function renderTabela(){
+  const tbody = AD.byId('tbodyInflacao');
+  if (!linhasInflacao.length){
+    tbody.innerHTML = '<tr><td colspan="4" class="ad-muted">Sem dados.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = linhasInflacao.map(l => `
+    <tr>
+      <td>${l.ano}</td>
+      <td class="ad-right">${AD.fmtPct(l.ipca)}</td>
+      <td class="ad-right">${l.fatorAcumulado.toFixed(6).replace('.', ',')}x</td>
+      <td class="ad-right"><strong>${AD.fmtBRL(l.valorCorrigido)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function exportarCSV(){
+  if (!linhasInflacao.length){ alert('Faça uma simulação antes de exportar.'); return; }
+  AD.downloadCSV('simulador-inflacao.csv', [
+    ['Ano','IPCA %','Fator Acumulado','Valor Corrigido'],
+    ...linhasInflacao.map(l => [l.ano, l.ipca.toFixed(2), l.fatorAcumulado.toFixed(6), l.valorCorrigido.toFixed(2)])
+  ]);
+}
+
+function copiarResumo(){
+  if (!ultimoResumoInflacao){ alert('Faça uma simulação antes de copiar o resumo.'); return; }
+  navigator.clipboard?.writeText(ultimoResumoInflacao)
+    .then(() => alert('Resumo copiado!'))
+    .catch(() => alert('Não foi possível copiar automaticamente. Se quiser, eu já deixei o resumo na tela.'));
+}
+
+function limpar(){
+  AD.byId('valor').value = 'R$ 0,00';
+  AD.byId('anoInicial').value = '';
+  AD.byId('anoFinal').value = '';
+  linhasInflacao = [];
+  renderTabela();
+  chartInflacao = AD.destroyChart(chartInflacao);
+  ['kpiValorCorrigido','kpiInflacaoAcumulada','kpiPerdaPoder','kpiMultiplicador'].forEach(id => AD.byId(id).textContent = '—');
+  AD.byId('badgePeriodoInflacao').textContent = '—';
+  AD.byId('textoInflacao').innerHTML = 'Preencha os campos e clique em <strong>Simular</strong>.';
+  ultimoResumoInflacao = '';
+}
+
+AD.bindCurrencyInputs(['valor']);
+simularInflacao();
+
+      </script>
+    </body>
+    </html>

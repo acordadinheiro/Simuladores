@@ -1,0 +1,314 @@
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Simulador de Investimento - Acorda, Dinheiro</title>
+      <link rel="stylesheet" href="./acorda.css" />
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+      <div class="ad-container">
+        <section class="ad-hero">
+          <h1>💰 Simulador de Investimento</h1>
+          <p>Descubra quanto seu dinheiro pode render com juros compostos, com visão mensal e apresentação profissional.</p>
+        </section>
+
+        <section class="ad-page">
+          <aside class="ad-card ad-form">
+
+<h2>Simule seus rendimentos</h2>
+<div class="ad-field">
+  <label for="valorInicial">Valor inicial investido</label>
+  <input class="ad-input" id="valorInicial" type="text" placeholder="R$ 1.000,00" value="R$ 1.000,00" />
+</div>
+<div class="ad-field">
+  <label for="aporte">Aporte mensal</label>
+  <input class="ad-input" id="aporte" type="text" placeholder="R$ 250,00" value="R$ 250,00" />
+</div>
+<div class="ad-field">
+  <label for="taxa">Taxa de juros</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="taxa" type="number" step="0.01" placeholder="1,00" value="1" />
+    <select class="ad-select" id="tipoJuros">
+      <option value="mensal">ao mês</option>
+      <option value="anual">ao ano</option>
+    </select>
+  </div>
+</div>
+<div class="ad-field">
+  <label for="periodo">Tempo de investimento</label>
+  <div class="ad-row-2">
+    <input class="ad-input" id="periodo" type="number" min="1" step="1" placeholder="10" value="10" />
+    <select class="ad-select" id="tipoPeriodo">
+      <option value="anos">Anos</option>
+      <option value="meses">Meses</option>
+    </select>
+  </div>
+  <small>Você verá evolução mensal e resumo do cenário.</small>
+</div>
+<div class="ad-actions">
+  <button class="ad-btn ad-btn-primary" type="button" onclick="simular()">Simular</button>
+  <button class="ad-btn ad-btn-secondary" type="button" onclick="limpar()">Nova simulação</button>
+</div>
+<div class="ad-actions" style="margin-top:10px;grid-template-columns:1fr 1fr;">
+  <a class="ad-btn ad-btn-ghost" href="index.html">Voltar</a>
+  <button class="ad-btn ad-btn-ghost" type="button" onclick="exportarCSV()">Exportar CSV</button>
+</div>
+<div class="ad-divider"></div>
+<div class="ad-note">
+  <strong>Retorno profissional:</strong> após simular, o sistema mostra KPIs, gráfico de evolução do patrimônio e tabela mensal com aportes, juros e saldo.
+</div>
+
+          </aside>
+
+          <main class="ad-content">
+
+<section class="ad-kpis" id="kpisInvest">
+  <div class="ad-kpi ad-highlight"><div class="ad-kpi-title">Total investido</div><div class="ad-kpi-value" id="kpiTotalInvestido">—</div><div class="ad-kpi-sub">valor inicial + aportes</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Total em juros</div><div class="ad-kpi-value" id="kpiJuros">—</div><div class="ad-kpi-sub">ganho acumulado</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Valor final</div><div class="ad-kpi-value" id="kpiValorFinal">—</div><div class="ad-kpi-sub">patrimônio no final do período</div></div>
+  <div class="ad-kpi"><div class="ad-kpi-title">Rentabilidade efetiva</div><div class="ad-kpi-value" id="kpiRentabilidade">—</div><div class="ad-kpi-sub">sobre o total aportado</div></div>
+</section>
+
+<section class="ad-result-grid">
+  <article class="ad-card ad-panel">
+    <div class="ad-table-head">
+      <h3>Evolução do patrimônio</h3>
+      <div class="ad-badges">
+        <span class="ad-badge" id="badgePeriodo">—</span>
+        <span class="ad-badge" id="badgeTaxaMensal">—</span>
+      </div>
+    </div>
+    <div class="ad-chart-box"><canvas id="chartInvestimento"></canvas></div>
+  </article>
+
+  <article class="ad-card ad-panel">
+    <h3>Resumo do cenário</h3>
+    <div class="ad-panel-grid">
+      <div class="ad-card ad-panel">
+        <div class="ad-kpi-title">Valor inicial</div>
+        <div class="ad-kpi-value" id="resValorInicial">—</div>
+      </div>
+      <div class="ad-card ad-panel">
+        <div class="ad-kpi-title">Aporte mensal</div>
+        <div class="ad-kpi-value" id="resAporte">—</div>
+      </div>
+      <div class="ad-card ad-panel">
+        <div class="ad-kpi-title">Prazo</div>
+        <div class="ad-kpi-value" id="resPrazo">—</div>
+      </div>
+      <div class="ad-card ad-panel">
+        <div class="ad-kpi-title">Taxa convertida</div>
+        <div class="ad-kpi-value" id="resTaxa">—</div>
+      </div>
+    </div>
+    <div class="ad-divider"></div>
+    <p class="ad-note">Use a tabela abaixo para visualizar mês a mês. Isso ajuda muito na apresentação e no entendimento da evolução para o público e diretoria.</p>
+  </article>
+</section>
+
+<section class="ad-card ad-table-card">
+  <div class="ad-table-head">
+    <h3>Tabela mensal de investimentos</h3>
+    <div class="ad-table-tools">
+      <button class="ad-btn ad-btn-secondary" type="button" onclick="alternarTabela()">Mostrar resumo anual</button>
+    </div>
+  </div>
+  <div class="ad-table-wrap">
+    <table class="ad-table" id="tabelaInvestimento">
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th class="ad-right">Saldo inicial</th>
+          <th class="ad-right">Juros do mês</th>
+          <th class="ad-right">Aporte</th>
+          <th class="ad-right">Saldo final</th>
+          <th class="ad-right">Aportes acumulados</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyInvestimento">
+        <tr><td colspan="6" class="ad-muted">Preencha os campos e clique em <strong>Simular</strong>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+          </main>
+        </section>
+
+        <div class="ad-footer">
+          Simulador educacional • Acorda, Dinheiro • Resultados estimados e sem garantia de rentabilidade futura.
+        </div>
+      </div>
+
+      <script src="./acorda.js"></script>
+      <script>
+
+let chartInvestimento = null;
+let ultimaSimulacao = [];
+let modoTabelaAnual = false;
+
+function lerEntradas() {
+  const valorInicial = AD.parseBRL(AD.byId('valorInicial').value);
+  const aporte = AD.parseBRL(AD.byId('aporte').value);
+  const taxaInformada = Number(AD.byId('taxa').value);
+  const tipoJuros = AD.byId('tipoJuros').value;
+  let periodo = Number(AD.byId('periodo').value);
+  const tipoPeriodo = AD.byId('tipoPeriodo').value;
+
+  if (!Number.isFinite(periodo) || periodo <= 0) periodo = 1;
+  if (tipoPeriodo === 'anos') periodo = periodo * 12;
+
+  const taxaMensal = AD.monthlyRateFromPercent(taxaInformada, tipoJuros);
+
+  return { valorInicial, aporte, taxaInformada, tipoJuros, periodo, tipoPeriodo, taxaMensal };
+}
+
+function simularSerie({ valorInicial, aporte, taxaMensal, periodo }) {
+  const linhas = [];
+  let saldo = valorInicial;
+  let aportesAcum = valorInicial;
+
+  for (let mes = 1; mes <= periodo; mes++) {
+    const saldoInicialMes = saldo;
+    const jurosMes = saldoInicialMes * taxaMensal;
+    saldo = saldoInicialMes + jurosMes + aporte;
+    aportesAcum += aporte;
+
+    linhas.push({
+      mes,
+      saldoInicial: saldoInicialMes,
+      jurosMes,
+      aporte,
+      saldoFinal: saldo,
+      aportesAcum
+    });
+  }
+  return linhas;
+}
+
+function preencherKPIs(params, linhas){
+  const totalInvestido = params.valorInicial + (params.aporte * params.periodo);
+  const valorFinal = linhas.length ? linhas[linhas.length - 1].saldoFinal : params.valorInicial;
+  const juros = valorFinal - totalInvestido;
+  const rent = totalInvestido > 0 ? (juros / totalInvestido) * 100 : 0;
+
+  AD.byId('kpiTotalInvestido').textContent = AD.fmtBRL(totalInvestido);
+  AD.byId('kpiJuros').textContent = AD.fmtBRL(juros);
+  AD.byId('kpiValorFinal').textContent = AD.fmtBRL(valorFinal);
+  AD.byId('kpiRentabilidade').textContent = AD.fmtPct(rent);
+
+  AD.byId('resValorInicial').textContent = AD.fmtBRL(params.valorInicial);
+  AD.byId('resAporte').textContent = AD.fmtBRL(params.aporte);
+  AD.byId('resPrazo').textContent = `${params.periodo} meses`;
+  AD.byId('resTaxa').textContent = `${AD.fmtPct(params.taxaMensal * 100)} a.m.`;
+
+  AD.byId('badgePeriodo').textContent = `${params.periodo} meses`;
+  AD.byId('badgeTaxaMensal').textContent = `Taxa efetiva ${AD.fmtPct(params.taxaMensal * 100)} a.m.`;
+}
+
+function renderGrafico(params, linhas){
+  const ctx = AD.byId('chartInvestimento');
+  chartInvestimento = AD.destroyChart(chartInvestimento);
+
+  const labels = ['Início', ...linhas.map(l => `M${l.mes}`)];
+  const saldoData = [params.valorInicial, ...linhas.map(l => l.saldoFinal)];
+  const aportesData = [params.valorInicial, ...linhas.map(l => l.aportesAcum)];
+
+  chartInvestimento = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Patrimônio', data: saldoData, borderWidth: 2, tension: .25, fill: false },
+        { label: 'Total investido', data: aportesData, borderWidth: 2, tension: .2, fill: false }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { tooltip: AD.chartMoneyTooltip(), legend: { position: 'bottom' } },
+      scales: {
+        y: { ticks: { callback: AD.moneyTick } }
+      }
+    }
+  });
+}
+
+function getTabelaRows(){
+  if (!ultimaSimulacao.length) return [];
+  if (!modoTabelaAnual) return ultimaSimulacao;
+  return AD.toSnapshotsMonthly(ultimaSimulacao, 12);
+}
+
+function renderTabela(){
+  const tbody = AD.byId('tbodyInvestimento');
+  const rows = getTabelaRows();
+  if (!rows.length){
+    tbody.innerHTML = '<tr><td colspan="6" class="ad-muted">Sem dados.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.mes}</td>
+      <td class="ad-right">${AD.fmtBRL(r.saldoInicial)}</td>
+      <td class="ad-right">${AD.fmtBRL(r.jurosMes)}</td>
+      <td class="ad-right">${AD.fmtBRL(r.aporte)}</td>
+      <td class="ad-right"><strong>${AD.fmtBRL(r.saldoFinal)}</strong></td>
+      <td class="ad-right">${AD.fmtBRL(r.aportesAcum)}</td>
+    </tr>
+  `).join('');
+}
+
+function alternarTabela(){
+  modoTabelaAnual = !modoTabelaAnual;
+  const btn = document.querySelector('button[onclick="alternarTabela()"]');
+  if (btn) btn.textContent = modoTabelaAnual ? 'Mostrar mensal completo' : 'Mostrar resumo anual';
+  renderTabela();
+}
+
+function simular(){
+  const p = lerEntradas();
+  if (p.taxaMensal < -1){
+    alert('Taxa inválida.');
+    return;
+  }
+  ultimaSimulacao = simularSerie(p);
+  preencherKPIs(p, ultimaSimulacao);
+  renderGrafico(p, ultimaSimulacao);
+  renderTabela();
+}
+
+function limpar(){
+  AD.byId('valorInicial').value = 'R$ 0,00';
+  AD.byId('aporte').value = 'R$ 0,00';
+  AD.byId('taxa').value = '';
+  AD.byId('periodo').value = '';
+  ultimaSimulacao = [];
+  renderTabela();
+  chartInvestimento = AD.destroyChart(chartInvestimento);
+  ['kpiTotalInvestido','kpiJuros','kpiValorFinal','kpiRentabilidade','resValorInicial','resAporte','resPrazo','resTaxa'].forEach(id => AD.byId(id).textContent = '—');
+  AD.byId('badgePeriodo').textContent = '—';
+  AD.byId('badgeTaxaMensal').textContent = '—';
+}
+
+function exportarCSV(){
+  const rows = getTabelaRows();
+  if (!rows.length){
+    alert('Faça uma simulação antes de exportar.');
+    return;
+  }
+  const csvRows = [
+    ['Mes','Saldo Inicial','Juros Mes','Aporte','Saldo Final','Aportes Acumulados'],
+    ...rows.map(r => [r.mes, r.saldoInicial.toFixed(2), r.jurosMes.toFixed(2), r.aporte.toFixed(2), r.saldoFinal.toFixed(2), r.aportesAcum.toFixed(2)])
+  ];
+  AD.downloadCSV('simulador-investimento.csv', csvRows);
+}
+
+AD.bindCurrencyInputs(['valorInicial','aporte']);
+simular();
+
+      </script>
+    </body>
+    </html>
